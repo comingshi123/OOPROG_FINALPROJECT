@@ -2,6 +2,7 @@ import java.util.ArrayList;
 
 public class Employee {
     String id, name, jobTitle, phone;
+    int leaveBalance = 15;   // <-- the only new line: leave days each employee starts with
 
     static ArrayList<Employee> employees = new ArrayList<>();
 
