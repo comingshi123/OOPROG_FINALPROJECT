@@ -1,77 +1,63 @@
 import javax.swing.*;
 
-public class MainMenu {
-    public static void showMenu() {
+public class Login {
+    public static void showLogin() {
         JFrame frame = new JFrame("Employee Management System");
-        frame.setSize(500, 400);
+        frame.setSize(400, 350);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(null);
 
         JLabel title = new JLabel("EMPLOYEE MANAGEMENT SYSTEM");
-        title.setBounds(110, 30, 300, 30);
+        title.setBounds(55, 30, 300, 30);
         frame.add(title);
 
-        JLabel subtitle = new JLabel("MAIN MENU");
-        subtitle.setBounds(210, 70, 100, 25);
-        frame.add(subtitle);
+        JLabel userLabel = new JLabel("Username:");
+        userLabel.setBounds(50, 90, 100, 25);
+        frame.add(userLabel);
 
-        JButton employeeButton = new JButton("Employee Records");
-        employeeButton.setBounds(140, 120, 220, 35);
-        frame.add(employeeButton);
+        JTextField userField = new JTextField();
+        userField.setBounds(140, 90, 200, 25);
+        frame.add(userField);
 
-        JButton attendanceButton = new JButton("Attendance");
-        attendanceButton.setBounds(140, 165, 220, 35);
-        frame.add(attendanceButton);
+        JLabel passLabel = new JLabel("Password:");
+        passLabel.setBounds(50, 130, 100, 25);
+        frame.add(passLabel);
 
-        JButton leaveButton = new JButton("Leave Requests");
-        leaveButton.setBounds(140, 210, 220, 35);
-        frame.add(leaveButton);
+        JPasswordField passField = new JPasswordField();
+        passField.setBounds(140, 130, 200, 25);
+        frame.add(passField);
 
-        JButton reportButton = new JButton("Reports");
-        reportButton.setBounds(140, 255, 220, 35);
-        frame.add(reportButton);
+        JButton loginButton = new JButton("Sign In");
+        loginButton.setBounds(140, 180, 200, 30);
+        frame.add(loginButton);
 
-        JButton logoutButton = new JButton("Log Out");
-        logoutButton.setBounds(140, 305, 220, 30);
-        frame.add(logoutButton);
+        JButton createButton = new JButton("Create Account");
+        createButton.setBounds(140, 220, 200, 30);
+        frame.add(createButton);
 
-        logoutButton.addActionListener(e -> {
-            Session.currentUser = "";
-            frame.dispose();
-            Login.showLogin();
-        });
+        loginButton.addActionListener(e -> {
+            String username = userField.getText();
+            String password = new String(passField.getPassword());
 
-        employeeButton.addActionListener(e -> {
-            frame.dispose();
-            EmployeeRecords.showEmployeeRecords();
-        });
+            if (Account.usernames.contains(username)) {
+                int index = Account.usernames.indexOf(username);
 
-        attendanceButton.addActionListener(e -> {
-            if (Employee.employees.isEmpty()) {
-                JOptionPane.showMessageDialog(frame, "Add employees in Employee Records first.");
-                return;
+                if (Account.passwords.get(index).equals(password)) {
+                    Session.currentUser = username;
+                    JOptionPane.showMessageDialog(frame, "Login Successful!");
+                    frame.dispose();
+                    MainMenu.showMenu();
+                } else {
+                    JOptionPane.showMessageDialog(frame, "Incorrect Password!");
+                }
+            } else {
+                JOptionPane.showMessageDialog(frame, "Account does not exist!");
             }
-            frame.dispose();
-            AttendanceScreen.showAttendance();
         });
 
-        leaveButton.addActionListener(e -> {
-            if (Employee.employees.isEmpty()) {
-                JOptionPane.showMessageDialog(frame, "Add employees in Employee Records first.");
-                return;
-            }
+        createButton.addActionListener(e -> {
             frame.dispose();
-            LeaveManagementGUI.showLeaveScreen();
-        });
-
-        reportButton.addActionListener(e -> {
-            if (!Session.isAdmin()) {
-                JOptionPane.showMessageDialog(frame,
-                    "Only the administrator account (username: admin) can open reports.");
-                return;
-            }
-            frame.dispose();
-            ReportFrame.showReport();
+            Register.showRegister();
         });
 
         frame.setLocationRelativeTo(null);
