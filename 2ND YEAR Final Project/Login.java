@@ -43,6 +43,7 @@ public class Login {
                 int index = Account.usernames.indexOf(username);
 
                 if (Account.passwords.get(index).equals(password)) {
+                    Session.currentUser = username;
                     JOptionPane.showMessageDialog(frame, "Login Successful!");
                     frame.dispose();
                     MainMenu.showMenu();
