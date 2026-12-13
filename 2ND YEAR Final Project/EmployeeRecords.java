@@ -1,10 +1,9 @@
 import javax.swing.*;
-import java.awt.*;
 
 public class EmployeeRecords {
     public static void showEmployeeRecords() {
         JFrame frame = new JFrame("Employee Records");
-        frame.setSize(680, 500);
+        frame.setSize(730, 550);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(null);
 
@@ -137,6 +136,11 @@ public class EmployeeRecords {
             );
 
             if (confirm == JOptionPane.YES_OPTION) {
+                String deletedId = selected.id;
+                LeaveManagement.shared.getLeaveRequests().removeIf(request ->
+                    request.getEmployeeId().equalsIgnoreCase(deletedId));
+                LeaveManagement.shared.getAttendanceRecords().removeIf(record ->
+                    record.employeeId.equalsIgnoreCase(deletedId));
                 Employee.employees.remove(index);
                 model.remove(index);
                 employeeList.clearSelection();
