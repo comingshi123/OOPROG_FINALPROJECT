@@ -13,7 +13,7 @@ public class ReportFrame {
     private final JTextField toField = new JTextField(10);
     private final JLabel counts = new JLabel("Approved: 0  Rejected: 0  Pending: 0");
     private final DefaultTableModel summary = new DefaultTableModel(
-            new String[]{"Employee ID", "Name", "Balance", "Present", "Late", "Absent", "Approved Leaves"}, 0);
+            new String[]{"Employee ID", "Name", "Balance", "Present", "Late", "Absent", "Working Hrs", "OT Hrs", "Incomplete", "Risk Flag", "Approved Leaves"}, 0);
     private final DefaultTableModel requests = new DefaultTableModel(
             new String[]{"ID", "Employee", "Name", "Type", "Start", "End", "Days", "Reason", "Status"}, 0);
     private ArrayList<LeaveRequest> shown = new ArrayList<>();
@@ -116,15 +116,23 @@ public class ReportFrame {
                 continue;
             }
             int present = 0, late = 0, absent = 0, approved = 0;
+            int workingMinutes = 0, overtimeMinutes = 0, incomplete = 0;
+            int allLate = 0, allAbsent = 0;
             for (AttendanceRecord a : manager.getAttendanceRecords()) {
-                if (!a.employeeId.equalsIgnoreCase(emp.id)
-                        || (!from.isEmpty() && a.date.compareTo(from) < 0)
-                        || (!to.isEmpty() && a.date.compareTo(to) > 0)) {
-                    continue;
+                if (a.employeeId.equalsIgnoreCase(emp.id)) {
+                    if (a.status.equals("Absent")) allAbsent++;
+                    if (a.status.equals("Late") || manager.isTardy(a)) allLate++;
+                    if ((!from.isEmpty() && a.date.compareTo(from) < 0)
+                            || (!to.isEmpty() && a.date.compareTo(to) > 0)) {
+                        continue;
+                    }
+                    if (a.status.equals("Present")) present++;
+                    else if (a.status.equals("Late")) late++;
+                    else if (a.status.equals("Absent")) absent++;
+                    workingMinutes += manager.getWorkingMinutes(a);
+                    overtimeMinutes += manager.getOvertimeMinutes(a);
+                    if (manager.isIncomplete(a)) incomplete++;
                 }
-                if (a.status.equals("Present")) present++;
-                else if (a.status.equals("Late")) late++;
-                else if (a.status.equals("Absent")) absent++;
             }
             for (LeaveRequest r : shown) {
                 if (r.getEmployeeId().equalsIgnoreCase(emp.id)
@@ -132,8 +140,12 @@ public class ReportFrame {
                     approved++;
                 }
             }
+            String risk = allAbsent >= 3 || allLate >= 3 ? "Frequent absence/tardiness" : "";
             summary.addRow(new Object[]{
-                    emp.id, emp.name, emp.leaveBalance, present, late, absent, approved
+                    emp.id, emp.name, emp.leaveBalance, present, late, absent,
+                    String.format("%.2f", workingMinutes / 60.0),
+                    String.format("%.2f", overtimeMinutes / 60.0),
+                    incomplete, risk, approved
             });
         }
 
