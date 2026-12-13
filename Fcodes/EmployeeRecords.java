@@ -83,38 +83,40 @@ public class EmployeeRecords {
         frame.add(scrollPane);
 
         addButton.addActionListener(e -> {
-            String id = idField.getText().trim();
-            String name = nameField.getText().trim();
-            String job = jobField.getText().trim();
-            String phone = phoneField.getText().trim();
-            String email = emailField.getText().trim();
+            try {
+                String id = idField.getText().trim();
+                String name = nameField.getText().trim();
+                String job = jobField.getText().trim();
+                String phone = phoneField.getText().trim();
+                String email = emailField.getText().trim();
 
-            if (id.isEmpty() || name.isEmpty() || job.isEmpty()) {
-                JOptionPane.showMessageDialog(frame,
-                    "Employee ID, name, and job title are required.");
-                return;
-            }
-
-            for (Employee employee : Employee.employees) {
-                if (employee.id.equalsIgnoreCase(id)) {
-                    JOptionPane.showMessageDialog(frame,
-                        "That employee ID is already in use.");
-                    return;
+                if (id.isEmpty() || name.isEmpty() || job.isEmpty()) {
+                    throw new InvalidEmployeeDataException("Employee ID, name, and job title are required.");
                 }
+                if (!id.matches("[A-Za-z0-9_-]+")) {
+                    throw new InvalidEmployeeDataException("Employee ID may contain only letters, numbers, _ or -.");
+                }
+                for (Employee employee : Employee.employees) {
+                    if (employee.id.equalsIgnoreCase(id)) {
+                        throw new InvalidEmployeeDataException("That employee ID is already in use.");
+                    }
+                }
+
+                Employee employee = new Employee(id, name, job, phone, email);
+                Employee.employees.add(employee);
+                model.addElement(employee);
+                idField.setText(""); nameField.setText(""); jobField.setText("");
+                phoneField.setText(""); emailField.setText("");
+            } catch (InvalidEmployeeDataException ex) {
+                JOptionPane.showMessageDialog(frame, ex.getMessage(), "Invalid Employee Data", JOptionPane.WARNING_MESSAGE);
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(frame, "Could not add the employee. Please check the information and try again.",
+                    "Employee Record Error", JOptionPane.ERROR_MESSAGE);
             }
-
-            Employee employee = new Employee(id, name, job, phone, email);
-            Employee.employees.add(employee);
-            model.addElement(employee);
-
-            idField.setText("");
-            nameField.setText("");
-            jobField.setText("");
-            phoneField.setText("");
-            emailField.setText("");
         });
 
         editButton.addActionListener(e -> {
+            try {
             int index = employeeList.getSelectedIndex();
 
             if (index == -1) {
@@ -128,9 +130,13 @@ public class EmployeeRecords {
                 Employee.employees.set(index, updated);
                 model.set(index, updated);
             }
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(frame, "Could not edit the selected employee. Please try again.");
+            }
         });
 
         deleteButton.addActionListener(e -> {
+            try {
             int index = employeeList.getSelectedIndex();
 
             if (index == -1) {
@@ -159,6 +165,9 @@ public class EmployeeRecords {
                 employeeList.clearSelection();
                 JOptionPane.showMessageDialog(frame,
                     "Employee deleted successfully.");
+            }
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(frame, "Could not delete the selected employee. Please try again.");
             }
         });
 

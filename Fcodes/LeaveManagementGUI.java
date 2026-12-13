@@ -85,6 +85,7 @@ public class LeaveManagementGUI {
             frame.add(balance);
 
             submit.addActionListener(e -> {
+                try {
                 String error = manager.submitLeaveRequest(
                     Session.getEmployeeId(),
                     (String) typeBox.getSelectedItem(),
@@ -104,6 +105,11 @@ public class LeaveManagementGUI {
 
                 refresh();
                 JOptionPane.showMessageDialog(frame, "Leave request submitted.");
+                } catch (RuntimeException ex) {
+                    JOptionPane.showMessageDialog(frame,
+                        "The leave request could not be submitted. Check your entries and try again.",
+                        "Leave Request Error", JOptionPane.ERROR_MESSAGE);
+                }
             });
 
             balance.addActionListener(e ->
@@ -212,19 +218,27 @@ public class LeaveManagementGUI {
             return;
         }
 
-        int id = Integer.parseInt(String.valueOf(model.getValueAt(row, 0)));
+        try {
+            int id = Integer.parseInt(String.valueOf(model.getValueAt(row, 0)));
+            String error = approve
+                ? manager.approveLeaveRequest(id)
+                : manager.rejectLeaveRequest(id);
 
-        String error = approve
-            ? manager.approveLeaveRequest(id)
-            : manager.rejectLeaveRequest(id);
-
-        if (error != null) {
-            JOptionPane.showMessageDialog(frame, error);
-        } else {
+            if (error != null) {
+                JOptionPane.showMessageDialog(frame, error);
+            } else {
+                JOptionPane.showMessageDialog(frame,
+                    approve ? "Request approved." : "Request rejected.");
+            }
+            refresh();
+        } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(frame,
-                approve ? "Request approved." : "Request rejected.");
+                "The selected request ID is not a valid number. Refresh the list and try again.",
+                "Invalid Request ID", JOptionPane.WARNING_MESSAGE);
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(frame,
+                "The request could not be updated. Please refresh the list and try again.",
+                "Leave Management Error", JOptionPane.ERROR_MESSAGE);
         }
-
-        refresh();
     }
 }

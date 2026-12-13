@@ -29,20 +29,33 @@ public class Login {
         frame.add(createButton);
 
         loginButton.addActionListener(e -> {
-            String username = userField.getText().trim(); 
-            String password = new String(passField.getPassword());
-            int index = Account.usernames.indexOf(username);
-            if (index == -1) { 
-                JOptionPane.showMessageDialog(frame, "Account does not exist!"); 
-                return; 
+            try {
+                String username = userField.getText().trim();
+                String password = new String(passField.getPassword());
+
+                if (username.isEmpty() || password.isEmpty()) {
+                    JOptionPane.showMessageDialog(frame, "Enter your username and password.");
+                    return;
+                }
+
+                int index = Account.usernames.indexOf(username);
+                if (index == -1) {
+                    JOptionPane.showMessageDialog(frame, "Account does not exist!");
+                    return;
+                }
+                if (index >= Account.passwords.size() || !Account.passwords.get(index).equals(password)) {
+                    JOptionPane.showMessageDialog(frame, "Incorrect Password!");
+                    return;
+                }
+
+                Session.currentUser = username;
+                JOptionPane.showMessageDialog(frame, "Login Successful!");
+                frame.dispose();
+                MainMenu.showMenu();
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(frame,
+                    "Unable to log in right now. Please check the account information and try again.");
             }
-            if (!Account.passwords.get(index).equals(password)) { 
-                JOptionPane.showMessageDialog(frame, "Incorrect Password!"); 
-                return; 
-            }
-            Session.currentUser = username; 
-            JOptionPane.showMessageDialog(frame, "Login Successful!");
-            frame.dispose(); MainMenu.showMenu();
         });
         createButton.addActionListener(e -> { frame.dispose(); 
             Register.showRegister(); 

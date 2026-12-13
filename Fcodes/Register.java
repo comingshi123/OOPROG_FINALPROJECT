@@ -36,41 +36,49 @@ public class Register {
         frame.add(backButton);
 
         registerButton.addActionListener(e -> {
-            String id = fields[0].getText().trim(), name = fields[1].getText().trim();
-            String job = fields[2].getText().trim(), phone = fields[3].getText().trim();
-            String email = fields[4].getText().trim(), username = fields[5].getText().trim();
-            String password = new String(((JPasswordField) fields[6]).getPassword());
-            String role = (String) roleBox.getSelectedItem();
-            if (id.isEmpty() || name.isEmpty() || job.isEmpty() || phone.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
-                JOptionPane.showMessageDialog(frame, "Please fill in all fields."); 
-                return;
-            }
-            if (Account.usernames.contains(username)) { 
-                JOptionPane.showMessageDialog(frame, "Username already exists."); 
-                return; 
-            }
-            if (role.equals("ADMIN") && !username.toLowerCase().contains("admin")) {
-                JOptionPane.showMessageDialog(frame, "Admin username must contain 'admin'."); 
-                return;
-            }
-            if (role.equals("EMPLOYEE") && username.toLowerCase().contains("admin")) {
-                JOptionPane.showMessageDialog(frame, "Please choose a different username for an employee account.");
-                return;
-            }
-            for (Employee emp : Employee.employees) {
-                if (emp.id.equalsIgnoreCase(id)) { 
-                    JOptionPane.showMessageDialog(frame, "Employee ID already exists."); 
-                    return; 
+            try {
+                String id = fields[0].getText().trim(), name = fields[1].getText().trim();
+                String job = fields[2].getText().trim(), phone = fields[3].getText().trim();
+                String email = fields[4].getText().trim(), username = fields[5].getText().trim();
+                String password = new String(((JPasswordField) fields[6]).getPassword());
+                String role = (String) roleBox.getSelectedItem();
+
+                if (id.isEmpty() || name.isEmpty() || job.isEmpty() || phone.isEmpty()
+                        || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+                    throw new InvalidEmployeeDataException("Please fill in all fields.");
                 }
+                if (!id.matches("[A-Za-z0-9_-]+")) {
+                    throw new InvalidEmployeeDataException("Employee ID may contain only letters, numbers, _ or -.");
+                }
+                if (Account.usernames.contains(username)) {
+                    throw new InvalidEmployeeDataException("Username already exists.");
+                }
+                if ("ADMIN".equals(role) && !username.toLowerCase().contains("admin")) {
+                    throw new InvalidEmployeeDataException("Admin username must contain 'admin'.");
+                }
+                if ("EMPLOYEE".equals(role) && username.toLowerCase().contains("admin")) {
+                    throw new InvalidEmployeeDataException("Please choose a different username for an employee account.");
+                }
+                for (Employee emp : Employee.employees) {
+                    if (emp.id.equalsIgnoreCase(id)) {
+                        throw new InvalidEmployeeDataException("Employee ID already exists.");
+                    }
+                }
+
+                Employee.employees.add(new Employee(id, name, job, phone, email));
+                Account.usernames.add(username);
+                Account.passwords.add(password);
+                Account.roles.add(role);
+                Account.employeeIds.add(id);
+                JOptionPane.showMessageDialog(frame, "Account created successfully!");
+                frame.dispose();
+                Login.showLogin();
+            } catch (InvalidEmployeeDataException ex) {
+                JOptionPane.showMessageDialog(frame, ex.getMessage(), "Invalid Registration", JOptionPane.WARNING_MESSAGE);
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(frame, "Registration could not be completed. Please check the entered information.",
+                    "Registration Error", JOptionPane.ERROR_MESSAGE);
             }
-            Employee.employees.add(new Employee(id, name, job, phone, email));
-            Account.usernames.add(username); 
-            Account.passwords.add(password);
-            Account.roles.add(role); 
-            Account.employeeIds.add(id);
-            JOptionPane.showMessageDialog(frame, "Account created successfully!");
-            frame.dispose(); 
-            Login.showLogin();
         });
         backButton.addActionListener(e -> { 
             frame.dispose(); 

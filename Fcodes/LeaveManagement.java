@@ -50,14 +50,23 @@ public class LeaveManagement {
         if (emp == null) {
             return "Employee does not exist.";
         }
-        if (!LeaveRequest.isValidDate(start) || !LeaveRequest.isValidDate(end)) {
-            return "Please enter dates as yyyy-MM-dd, for example 2026-12-28.";
-        }
-        if (end.compareTo(start) < 0) {
-            return "End date cannot be before the start date.";
-        }
-        if (reason.trim().isEmpty()) {
-            return "Please enter a reason.";
+        try {
+            if (leaveType == null || !java.util.Arrays.asList(LEAVE_TYPES).contains(leaveType)) {
+                throw new InvalidLeaveRequestException("Please select a valid leave type.");
+            }
+            if (!LeaveRequest.isValidDate(start) || !LeaveRequest.isValidDate(end)) {
+                throw new InvalidLeaveRequestException("Please enter dates as yyyy-MM-dd, for example 2026-12-28.");
+            }
+            if (end.compareTo(start) < 0) {
+                throw new InvalidLeaveRequestException("End date cannot be before the start date.");
+            }
+            if (reason == null || reason.trim().isEmpty()) {
+                throw new InvalidLeaveRequestException("Please enter a reason.");
+            }
+        } catch (InvalidLeaveRequestException ex) {
+            return ex.getMessage();
+        } catch (RuntimeException ex) {
+            return "The leave request contains invalid information. Please check your entries.";
         }
 
         // Do not allow overlapping leave (rejected requests do not count)
@@ -108,7 +117,12 @@ public class LeaveManagement {
         if (emp == null) {
             return "That employee no longer exists.";
         }
-        int days = r.getNumberOfDays();
+        int days;
+        try {
+            days = r.getNumberOfDays();
+        } catch (java.time.DateTimeException | NullPointerException ex) {
+            return "This leave request has an invalid date and cannot be approved.";
+        }
         if (days > emp.leaveBalance) {
             return "Not enough leave balance. Needs " + days + " day(s) but only "
                     + emp.leaveBalance + " left.";
@@ -146,6 +160,9 @@ public class LeaveManagement {
         }
         if (!LeaveRequest.isValidDate(date)) {
             return "Please enter the date as yyyy-MM-dd.";
+        }
+        if (!java.util.Arrays.asList("Present", "Late", "Absent").contains(status)) {
+            return "Please select a valid attendance status.";
         }
         for (int i = 0; i < attendanceRecords.size(); i++) {
             AttendanceRecord a = attendanceRecords.get(i);

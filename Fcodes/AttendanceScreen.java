@@ -24,6 +24,7 @@ public class AttendanceScreen {
         };
         refresh.run();
         saveButton.addActionListener(e -> {
+            try {
             String id = Session.getEmployeeId();
             if (admin) {
                 String[] employees = new String[Employee.employees.size()];
@@ -35,6 +36,11 @@ public class AttendanceScreen {
             String error = LeaveManagement.shared.addAttendance(id, dateField.getText().trim(), (String) statusBox.getSelectedItem());
             if (error != null) { JOptionPane.showMessageDialog(frame, error); return; }
             dateField.setText(""); refresh.run(); JOptionPane.showMessageDialog(frame, "Attendance saved.");
+            } catch (RuntimeException ex) {
+                JOptionPane.showMessageDialog(frame,
+                    "Attendance could not be saved. Check the employee and date, then try again.",
+                    "Attendance Error", JOptionPane.ERROR_MESSAGE);
+            }
         });
         JButton back = new JButton("Back to Main Menu"); back.setBounds(30, 430, 180, 30); frame.add(back);
         back.addActionListener(e -> { frame.dispose(); MainMenu.showMenu(); });

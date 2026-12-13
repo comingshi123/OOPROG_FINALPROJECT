@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.PrintWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -81,6 +82,7 @@ public class ReportFrame {
     }
 
     private void applyFilter() {
+        try {
         String from = fromField.getText().trim();
         String to = toField.getText().trim();
         if (!validDates(from, to)) {
@@ -139,6 +141,10 @@ public class ReportFrame {
                 + ", from " + (from.isEmpty() ? "start" : from)
                 + " to " + (to.isEmpty() ? "end" : to);
         displayCounts();
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(frame, "Could not create the report view. Please check the selected employee and dates.",
+                "Report Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private boolean validDates(String from, String to) {
@@ -193,10 +199,17 @@ public class ReportFrame {
             writeTable(out, summary, csv);
             out.println();
             writeTable(out, requests, csv);
+            if (out.checkError()) {
+                throw new IOException("The report could not be completely written.");
+            }
             JOptionPane.showMessageDialog(frame,
                     "Report saved to:\n" + file.getAbsolutePath());
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(frame, "Could not save the file.");
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(frame, "Could not save the report: " + ex.getMessage(),
+                "File Export Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SecurityException ex) {
+            JOptionPane.showMessageDialog(frame, "The application does not have permission to write to that location.",
+                "File Export Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

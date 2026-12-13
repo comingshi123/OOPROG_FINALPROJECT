@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class LeaveRequest {
     private static int nextId = 1;
@@ -90,7 +91,7 @@ public class LeaveRequest {
         try {
             LocalDate.parse(text);
             return true;
-        } catch (Exception e) {
+        } catch (DateTimeParseException | NullPointerException e) {
             return false;
         }
     }
