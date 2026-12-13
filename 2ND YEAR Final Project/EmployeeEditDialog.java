@@ -3,6 +3,10 @@ import java.awt.GridLayout;
 
 public class EmployeeEditDialog {
     public static Employee edit(JFrame frame, Employee employee) {
+        if (employee == null) {
+            return null;
+        }
+
         JTextField idField = new JTextField(employee.id);
         JTextField nameField = new JTextField(employee.name);
         JTextField jobField = new JTextField(employee.jobTitle);
@@ -53,7 +57,29 @@ public class EmployeeEditDialog {
                 continue;
             }
 
-            return new Employee(id, name, job, phone);
+            String oldId = employee.id;
+
+            employee.id = id;
+            employee.name = name;
+            employee.jobTitle = job;
+            employee.phone = phone;
+
+            // Leave requests use employee IDs as references, so migrate them
+            // when the ID is changed instead of leaving them orphaned.
+            if (!oldId.equalsIgnoreCase(id)) {
+                for (LeaveRequest request : LeaveManagement.shared.getLeaveRequests()) {
+                    if (request.getEmployeeId().equalsIgnoreCase(oldId)) {
+                        request.setEmployeeId(id);
+                    }
+                }
+                for (AttendanceRecord record : LeaveManagement.shared.getAttendanceRecords()) {
+                    if (record.employeeId.equalsIgnoreCase(oldId)) {
+                        record.setEmployeeId(id);
+                    }
+                }
+            }
+
+            return employee;
         }
     }
 }
