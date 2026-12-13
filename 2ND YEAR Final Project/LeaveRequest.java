@@ -24,21 +24,52 @@ public class LeaveRequest {
     }
 
     // Getters
-    public int getRequestId() { return requestId; }
-    public String getEmployeeId() { return employeeId; }
-    public String getLeaveType() { return leaveType; }
-    public String getStartDate() { return startDate; }
-    public String getEndDate() { return endDate; }
-    public String getReason() { return reason; }
-    public String getLeaveStatus() { return leaveStatus; }
+    public int getRequestId() { 
+        return requestId; 
+    }
+    public String getEmployeeId() { 
+        return employeeId; 
+    }
+    public String getLeaveType() { 
+        return leaveType; 
+    }
+    public String getStartDate() { 
+        return startDate; 
+    }
+    public String getEndDate() { 
+        return endDate; 
+
+    }
+    public String getReason() { 
+        return reason; 
+    }
+    public String getLeaveStatus() { 
+        return leaveStatus; 
+    }
 
     // Setters
-    public void setEmployeeId(String employeeId) { this.employeeId = employeeId; }
-    public void setLeaveType(String leaveType) { this.leaveType = leaveType; }
-    public void setStartDate(String startDate) { this.startDate = startDate; }
-    public void setEndDate(String endDate) { this.endDate = endDate; }
-    public void setReason(String reason) { this.reason = reason; }
-    public void setLeaveStatus(String leaveStatus) { this.leaveStatus = leaveStatus; }
+    public void setEmployeeId(String employeeId) { 
+        this.employeeId = employeeId; 
+    }
+    public void setLeaveType(String leaveType) { 
+        this.leaveType = leaveType; 
+    }
+    public void setStartDate(String startDate) { 
+        this.startDate = startDate; 
+
+    }
+    public void setEndDate(String endDate) { 
+        this.endDate = endDate; 
+
+    }
+    public void setReason(String reason) { 
+        this.reason = reason; 
+
+    }
+    public void setLeaveStatus(String leaveStatus) { 
+        this.leaveStatus = leaveStatus; 
+
+    }
 
     // Changes the status (only Pending, Approved or Rejected are allowed)
     public void updateStatus(String newStatus) {

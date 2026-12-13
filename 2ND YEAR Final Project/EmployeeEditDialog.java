@@ -11,6 +11,7 @@ public class EmployeeEditDialog {
         JTextField nameField = new JTextField(employee.name);
         JTextField jobField = new JTextField(employee.jobTitle);
         JTextField phoneField = new JTextField(employee.phone);
+        JTextField emailField = new JTextField(employee.email);
 
         JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
         panel.add(new JLabel("Employee ID:"));
@@ -21,6 +22,8 @@ public class EmployeeEditDialog {
         panel.add(jobField);
         panel.add(new JLabel("Phone:"));
         panel.add(phoneField);
+        panel.add(new JLabel("Email:"));
+        panel.add(emailField);
 
         while (true) {
             int result = JOptionPane.showConfirmDialog(
@@ -36,6 +39,7 @@ public class EmployeeEditDialog {
             String name = nameField.getText().trim();
             String job = jobField.getText().trim();
             String phone = phoneField.getText().trim();
+            String email = emailField.getText().trim();
 
             if (id.isEmpty() || name.isEmpty() || job.isEmpty()) {
                 JOptionPane.showMessageDialog(frame,
@@ -63,6 +67,7 @@ public class EmployeeEditDialog {
             employee.name = name;
             employee.jobTitle = job;
             employee.phone = phone;
+            employee.email = email;
 
             // Leave requests use employee IDs as references, so migrate them
             // when the ID is changed instead of leaving them orphaned.

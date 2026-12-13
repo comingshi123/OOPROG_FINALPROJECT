@@ -10,8 +10,12 @@ public class LeaveManagement {
     private ArrayList<LeaveRequest> leaveRequests = new ArrayList<>();
     private ArrayList<AttendanceRecord> attendanceRecords = new ArrayList<>();
 
-    public ArrayList<LeaveRequest> getLeaveRequests() { return leaveRequests; }
-    public ArrayList<AttendanceRecord> getAttendanceRecords() { return attendanceRecords; }
+    public ArrayList<LeaveRequest> getLeaveRequests() { 
+        return leaveRequests; 
+    }
+    public ArrayList<AttendanceRecord> getAttendanceRecords() { 
+        return attendanceRecords; 
+    }
 
     // Looks for an employee in Employee.employees (returns null if not found)
     public Employee findEmployee(String id) {
@@ -91,6 +95,8 @@ public class LeaveManagement {
 
     // Approves a request and deducts the days. Returns null if it worked, or an error message.
     public String approveLeaveRequest(int requestId) {
+        if (!Session.isAdmin()) 
+            return "Only an admin can approve leave requests.";
         LeaveRequest r = findRequest(requestId);
         if (r == null) {
             return "Request not found.";
@@ -115,6 +121,7 @@ public class LeaveManagement {
 
     // Rejects a request. Returns null if it worked, or an error message.
     public String rejectLeaveRequest(int requestId) {
+        if (!Session.isAdmin()) return "Only an admin can reject leave requests.";
         LeaveRequest r = findRequest(requestId);
         if (r == null) {
             return "Request not found.";

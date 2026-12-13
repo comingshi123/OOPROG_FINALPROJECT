@@ -2,8 +2,12 @@ import javax.swing.*;
 
 public class EmployeeRecords {
     public static void showEmployeeRecords() {
+        if (!Session.isAdmin()) { 
+            JOptionPane.showMessageDialog(null, "Only admins can access Employee Records."); 
+            return; 
+        }
         JFrame frame = new JFrame("Employee Records");
-        frame.setSize(730, 550);
+        frame.setSize(730, 570);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(null);
 
@@ -39,24 +43,31 @@ public class EmployeeRecords {
         phoneField.setBounds(140, 190, 400, 25);
         frame.add(phoneField);
 
+        JLabel emailLabel = new JLabel("Email:");
+        emailLabel.setBounds(30, 225, 100, 25);
+        frame.add(emailLabel);
+        JTextField emailField = new JTextField();
+        emailField.setBounds(140, 225, 400, 25);
+        frame.add(emailField);
+
         JButton addButton = new JButton("Add Employee");
-        addButton.setBounds(140, 230, 150, 30);
+        addButton.setBounds(140, 260, 150, 30);
         frame.add(addButton);
 
         JButton editButton = new JButton("Edit Selected");
-        editButton.setBounds(300, 230, 130, 30);
+        editButton.setBounds(300, 260, 130, 30);
         frame.add(editButton);
 
         JButton deleteButton = new JButton("Delete Selected");
-        deleteButton.setBounds(440, 230, 130, 30);
+        deleteButton.setBounds(440, 260, 130, 30);
         frame.add(deleteButton);
 
         JButton backButton = new JButton("Back to Main Menu");
-        backButton.setBounds(30, 450, 180, 30);
+        backButton.setBounds(30, 465, 180, 30);
         frame.add(backButton);
 
         JLabel listLabel = new JLabel("Saved employees:");
-        listLabel.setBounds(30, 275, 200, 25);
+        listLabel.setBounds(30, 305, 200, 25);
         frame.add(listLabel);
 
         DefaultListModel<Employee> model = new DefaultListModel<>();
@@ -68,7 +79,7 @@ public class EmployeeRecords {
         employeeList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scrollPane = new JScrollPane(employeeList);
-        scrollPane.setBounds(30, 305, 510, 130);
+        scrollPane.setBounds(30, 335, 510, 110);
         frame.add(scrollPane);
 
         addButton.addActionListener(e -> {
@@ -76,6 +87,7 @@ public class EmployeeRecords {
             String name = nameField.getText().trim();
             String job = jobField.getText().trim();
             String phone = phoneField.getText().trim();
+            String email = emailField.getText().trim();
 
             if (id.isEmpty() || name.isEmpty() || job.isEmpty()) {
                 JOptionPane.showMessageDialog(frame,
@@ -91,7 +103,7 @@ public class EmployeeRecords {
                 }
             }
 
-            Employee employee = new Employee(id, name, job, phone);
+            Employee employee = new Employee(id, name, job, phone, email);
             Employee.employees.add(employee);
             model.addElement(employee);
 
@@ -99,6 +111,7 @@ public class EmployeeRecords {
             nameField.setText("");
             jobField.setText("");
             phoneField.setText("");
+            emailField.setText("");
         });
 
         editButton.addActionListener(e -> {
