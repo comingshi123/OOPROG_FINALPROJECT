@@ -36,6 +36,7 @@ public class MainMenu {
         frame.add(logoutButton);
 
         logoutButton.addActionListener(e -> {
+            Session.currentUser = "";
             frame.dispose();
             Login.showLogin();
         });
@@ -43,6 +44,34 @@ public class MainMenu {
         employeeButton.addActionListener(e -> {
             frame.dispose();
             EmployeeRecords.showEmployeeRecords();
+        });
+
+        attendanceButton.addActionListener(e -> {
+            if (Employee.employees.isEmpty()) {
+                JOptionPane.showMessageDialog(frame, "Add employees in Employee Records first.");
+                return;
+            }
+            frame.dispose();
+            AttendanceScreen.showAttendance();
+        });
+
+        leaveButton.addActionListener(e -> {
+            if (Employee.employees.isEmpty()) {
+                JOptionPane.showMessageDialog(frame, "Add employees in Employee Records first.");
+                return;
+            }
+            frame.dispose();
+            LeaveManagementGUI.showLeaveScreen();
+        });
+
+        reportButton.addActionListener(e -> {
+            if (!Session.isAdmin()) {
+                JOptionPane.showMessageDialog(frame,
+                    "Only the administrator account (username: admin) can open reports.");
+                return;
+            }
+            frame.dispose();
+            ReportFrame.showReport();
         });
 
         frame.setLocationRelativeTo(null);
